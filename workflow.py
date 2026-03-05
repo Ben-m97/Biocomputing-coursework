@@ -22,3 +22,32 @@ print(f"Number of images: {len(images)}")
 print(f"Image shape: {images[0].shape}")
 print(f"Pixel value min: {image_stack.min():.4f}")
 print(f"Pixel value max: {image_stack.max():.4f}")
+
+# plot random sample images
+# 12 images
+N = 12
+# create random number generator (rng)
+# 1 is the seed, makes randomness repeatable
+rng = np.random.default_rng(1)
+# pick N random images from list images
+# replace = False (don't pick same image twice)
+indices = rng.choice(len(images), size=N, replace=False)
+
+# create plot with 3 rows and 4 columns
+# size is 8 by 6
+# sharex=True, sharey=True to make x/y scaling between images the same
+fig, axes = plt.subplots(3, 4, figsize=(8, 6), sharex=True, sharey=True)
+# loop through 12 images in plot
+# axes.ravel() flattens 3x4 grid into list of 12 axes
+# zip() pairs the first axis with the second index, the second with the second index etc
+# ensures each frame in the plot gets 1 random image
+for ax, i in zip(axes.ravel(), indices):
+    ax.imshow(images[i], cmap="gray") # put the image at position i into the frame and show it in gray
+    ax.set_title(f"img {i}") # title is index of the image in list
+    ax.axis("off") # hide axis lines so it doesn't look like a graph
+
+fig.suptitle("Random cryo-EM images") # give whole plot a title
+fig.tight_layout() # prevents images from overlapping or squishing
+file_output = f"{output}/random_samples.png" # create route to output folder
+fig.savefig(file_output, dpi=150) # save as png, dpi controls image resolution
+print(f"Saved sample plot: {file_output}") # print confirmation message
