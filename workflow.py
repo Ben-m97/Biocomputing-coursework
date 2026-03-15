@@ -5,6 +5,9 @@ import numpy as np
 data = "project_em_particle/all_images.npz"
 output = "outputs"
 
+
+### Understand data
+
 # load npz data using np.load
 # stores data as arrays
 archive = np.load(data)
@@ -51,3 +54,34 @@ fig.tight_layout() # prevents images from overlapping or squishing
 file_output = f"{output}/random_samples.png" # create route to output folder
 fig.savefig(file_output, dpi=150) # save as png, dpi controls image resolution
 print(f"Saved sample plot: {file_output}") # print confirmation message
+
+
+### Create reproducible groups
+
+# make numbered list for every image
+# len(images) means "how many images?"
+# np.arrange() arranges from 0 and counts up
+all_indices = np.arange(len(images))
+
+# random number generator with seed 1
+rng = np.random.default_rng(1)
+# randomly shuffles all_indicies
+rng.shuffle(all_indices)
+
+# create reference and test group
+manual_size = 50
+picked_size = 50
+# take first 50 random image IDs and store in manual group
+manual_selected_idx = all_indices[:manual_size]
+# take next 50 and store in picked group
+picked_selected_idx = all_indices[manual_size : manual_size + picked_size]
+
+# print no. image IDs in manual and picked groups
+print(f"Manual-selected count: {len(manual_selected_idx)}")
+print(f"Picked-selected count: {len(picked_selected_idx)}")
+
+# np.savez() saves data to a numpy .npz file
+# output as groups.npz
+# save manual_selected_idx and picked_selected_idx into the file
+np.savez(f"{output}/groups.npz", manual_selected_idx = manual_selected_idx, picked_selected_idx = picked_selected_idx)
+print(f"Saved group indices: {output}/groups.npz")
