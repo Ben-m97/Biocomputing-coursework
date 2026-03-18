@@ -85,3 +85,50 @@ print(f"Picked-selected count: {len(picked_selected_idx)}")
 # save manual_selected_idx and picked_selected_idx into the file
 np.savez(f"{output}/groups.npz", manual_selected_idx = manual_selected_idx, picked_selected_idx = picked_selected_idx)
 print(f"Saved group indices: {output}/groups.npz")
+
+
+### Visualise indexed batches
+
+# create pages of images so manual particle IDs can be noted down
+batch_rows = 5 # no. of rows
+batch_cols = 5 # no. of columns
+images_per_page = batch_rows * batch_cols # 25
+total_pages = len(images) // images_per_page # 10 
+
+# loop through image pages in dataset order
+for page_number in range(total_pages):
+    # work out index range for the current page
+    start_index = page_number * images_per_page
+
+    # create 5 by 5 plot grid
+    fig, axes = plt.subplots(batch_rows, batch_cols, figsize=(12, 12), sharex=True, sharey=True)
+
+    # fill the page with images and label each one by its dataset index
+    for offset, ax in enumerate(axes.ravel()):
+        # work out which image goes in current box
+        # if page starts at image 50 and offset is 3 then image_index = 53
+        image_index = start_index + offset
+        # display image in current box
+        ax.imshow(images[image_index], cmap="gray")
+        # title above image
+        ax.set_title(f"img {image_index}", fontsize=9)
+        ax.axis("off")
+
+    # title for page
+    fig.suptitle(f"Images {start_index} to {start_index + images_per_page - 1}")
+    # tight_layout to squeeze into neat arrangement
+    fig.tight_layout(rect=(0, 0, 1, 0.97))
+
+    # build filename for saving page
+    file_output = f"{output}/indexed_batch_{page_number + 1:02d}.png"
+    # save as image
+    fig.savefig(file_output, dpi=150)
+    # close fig after saving
+    plt.close(fig)
+    # lets you know file was saved
+    print(f"Saved indexed batch: {file_output}")
+
+# print image stats
+print(f"Total indexed images: {len(images)}")
+print(f"Images per page: {images_per_page}")
+print(f"Saved indexed batch files: {total_pages}")
