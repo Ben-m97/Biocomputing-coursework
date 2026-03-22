@@ -63,29 +63,6 @@ print(f"Saved sample plot: {file_output}") # print confirmation message
 # np.arrange() arranges from 0 and counts up
 all_indices = np.arange(len(images))
 
-# random number generator with seed 1
-rng = np.random.default_rng(1)
-# randomly shuffles all_indicies
-rng.shuffle(all_indices)
-
-# create reference and test group
-manual_size = 50
-picked_size = 50
-# take first 50 random image IDs and store in manual group
-manual_selected_idx = all_indices[:manual_size]
-# take next 50 and store in picked group
-picked_selected_idx = all_indices[manual_size : manual_size + picked_size]
-
-# print no. image IDs in manual and picked groups
-print(f"Manual-selected count: {len(manual_selected_idx)}")
-print(f"Picked-selected count: {len(picked_selected_idx)}")
-
-# np.savez() saves data to a numpy .npz file
-# output as groups.npz
-# save manual_selected_idx and picked_selected_idx into the file
-np.savez(f"{output}/groups.npz", manual_selected_idx = manual_selected_idx, picked_selected_idx = picked_selected_idx)
-print(f"Saved group indices: {output}/groups.npz")
-
 
 ### Visualise indexed batches
 
@@ -93,7 +70,7 @@ print(f"Saved group indices: {output}/groups.npz")
 batch_rows = 5 # no. of rows
 batch_cols = 5 # no. of columns
 images_per_page = batch_rows * batch_cols # 25
-total_pages = len(images) // images_per_page # 10 
+total_pages = len(images) // images_per_page # 12
 
 # loop through image pages in dataset order
 for page_number in range(total_pages):
@@ -132,3 +109,48 @@ for page_number in range(total_pages):
 print(f"Total indexed images: {len(images)}")
 print(f"Images per page: {images_per_page}")
 print(f"Saved indexed batch files: {total_pages}")
+
+# create reference and test group
+# use manually chosen particle image IDs as the reference set
+manual_selected_idx = np.array([
+    11, 12, 9, 23, 36, 33, 30, 51, 53, 58,
+    77, 78, 82, 96, 121, 117, 142, 141, 143, 148,
+    127, 139, 158, 154, 150, 172, 173, 174, 171, 176,
+    181, 186, 187, 197, 209, 208, 218, 222, 224, 226,
+    232, 240, 241, 243, 245, 270, 293, 291, 289, 299
+], dtype=int)
+# use every remaining image as the candidate set
+picked_selected_idx = all_indices[~np.isin(all_indices, manual_selected_idx)]
+
+# print no. image IDs in manual and picked groups
+print(f"Manual-selected count: {len(manual_selected_idx)}")
+print(f"Picked-selected count: {len(picked_selected_idx)}")
+
+# np.savez() saves data to a numpy .npz file
+# output as groups.npz
+# save manual_selected_idx and picked_selected_idx into the file
+np.savez(f"{output}/groups.npz", manual_selected_idx = manual_selected_idx, picked_selected_idx = picked_selected_idx)
+print(f"Saved group indices: {output}/groups.npz")
+
+
+### Build mean reference image
+
+# collect the manually selected reference images
+manual_selected_images = image_stack[manual_selected_idx, :, :]
+# average them to create the mean reference image
+mean_image = manual_selected_images.mean(axis=0)
+
+# save preview of the mean reference image
+fig, ax = plt.subplots(figsize=(4, 4))
+ax.imshow(mean_image, cmap="gray")
+ax.set_title("Manual mean particle image")
+ax.axis("off")
+fig.tight_layout()
+file_output = f"{output}/manual_mean_image.png"
+fig.savefig(file_output, dpi=150)
+plt.close(fig)
+
+# print summary for the manual reference set and mean image
+print(f"Manual-selected count: {len(manual_selected_idx)}")
+print(f"Picked-selected count: {len(picked_selected_idx)}")
+print(f"Saved mean reference image: {file_output}")
