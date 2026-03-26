@@ -110,7 +110,9 @@ print(f"Total indexed images: {len(images)}")
 print(f"Images per page: {images_per_page}")
 print(f"Saved indexed batch files: {total_pages}")
 
-# create reference and test group
+
+### Create reference and test group
+
 # use manually chosen particle image IDs as the reference set
 manual_selected_idx = np.array([
     11, 12, 9, 23, 36, 33, 30, 51, 53, 58,
@@ -154,3 +156,32 @@ plt.close(fig)
 print(f"Manual-selected count: {len(manual_selected_idx)}")
 print(f"Picked-selected count: {len(picked_selected_idx)}")
 print(f"Saved mean reference image: {file_output}")
+
+
+### Classify candidate images
+
+# compare each candidate image to the manual mean image using correlation
+decision_rows = [] # empty list used to store results for each image
+for image_index in picked_selected_idx: # loop through every image ID in picked_selected_idx
+    candidate_image = image_stack[image_index, :, :] # grab one image from image_stack (image_index chooses which image) and :, : means take all rows and columns
+    correlation = np.corrcoef(candidate_image.ravel(), mean_image.ravel())[0, 1]
+    is_particle = correlation > 0
+    decision_rows.append((int(image_index), float(correlation), bool(is_particle)))
+
+# save particle decisions for all candidate images
+file_output = f"{output}/particle_decisions.csv"
+with open(file_output, "w", newline="") as handle:
+    handle.write("image_index,correlation,is_particle\n")
+    for image_index, correlation, is_particle in decision_rows:
+        # write one row into CSV file
+        handle.write(f"{image_index},{correlation},{is_particle}\n")
+
+# summarise classification counts
+# count how many rows have is_particle == True
+# _, _, ignores first 2 values
+particle_count = sum(1 for _, _, is_particle in decision_rows if is_particle)
+non_particle_count = len(decision_rows) - particle_count
+print(f"Total candidate images: {len(decision_rows)}")
+print(f"Classified as particles: {particle_count}")
+print(f"Classified as non-particles: {non_particle_count}")
+print(f"Saved particle decisions: {file_output}")
